@@ -1,0 +1,15 @@
+import { apiFetch } from "./client";
+
+export interface ReleasePosture { project_id: string; eligibility_status: string; blockers: { code: string; message: string; category: string }[]; warnings: { code: string; message: string; category: string }[]; safe_context: Record<string, boolean>; total_proposals: number; approved_count: number; rejected_count: number; safe_summary: string; }
+export interface ReleaseProposalItem { id: string; project_id: string; title: string; status: string; release_version: string; target_environment: string; eligibility_status: string; created_at: string; }
+export interface ReleaseProposalFull { id: string; project_id: string; owner_id: string; title: string; status: string; release_version: string; target_environment: string; eligibility_status: string; eligibility_reasons_json: string | null; blockers_json: string | null; warnings_json: string | null; safe_context_json: string | null; release_notes: string | null; approved_by_user_id: string | null; rejected_by_user_id: string | null; rejection_reason: string | null; created_at: string; updated_at: string; approved_at: string | null; rejected_at: string | null; acknowledged_at: string | null; }
+export interface ReleaseHistoryEntry { id: string; release_proposal_id: string; event_type: string; actor_user_id: string; message: string; created_at: string; }
+
+export function getReleasePosture(token: string, projectId: string): Promise<ReleasePosture> { return apiFetch(`/projects/${projectId}/release-governance`, { token }); }
+export function proposeRelease(token: string, projectId: string, body: { title: string; target_environment: string; release_version: string; release_notes?: string }): Promise<ReleaseProposalFull> { return apiFetch(`/projects/${projectId}/release-governance/propose`, { method: "POST", body, token }); }
+export function listReleaseProposals(token: string, projectId: string, params?: Record<string, string>): Promise<ReleaseProposalItem[]> { const qs = params ? "?" + new URLSearchParams(params).toString() : ""; return apiFetch(`/projects/${projectId}/release-governance/proposals${qs}`, { token }); }
+export function getReleaseProposal(token: string, proposalId: string): Promise<ReleaseProposalFull> { return apiFetch(`/release-governance/proposals/${proposalId}`, { token }); }
+export function approveRelease(token: string, proposalId: string): Promise<ReleaseProposalFull> { return apiFetch(`/release-governance/proposals/${proposalId}/approve`, { method: "POST", token }); }
+export function rejectRelease(token: string, proposalId: string, reason?: string): Promise<ReleaseProposalFull> { return apiFetch(`/release-governance/proposals/${proposalId}/reject`, { method: "POST", body: { reason }, token }); }
+export function acknowledgeRelease(token: string, proposalId: string): Promise<ReleaseProposalFull> { return apiFetch(`/release-governance/proposals/${proposalId}/acknowledge`, { method: "POST", token }); }
+export function getReleaseHistory(token: string, projectId: string): Promise<ReleaseHistoryEntry[]> { return apiFetch(`/projects/${projectId}/release-governance/history`, { token }); }
